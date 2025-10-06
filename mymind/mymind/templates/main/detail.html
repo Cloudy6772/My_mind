@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container my-4">
+    <div class="card shadow-sm border-0" style="background-color: #ffffff;">
+        <div class="card-body">
+            <!-- AUTHOR AVATAR + TITLE -->
+            <div class="d-flex align-items-start mb-3">
+                <a href="{% url 'profile' idea.author.username %}" class="me-3 d-inline-block">
+                    <img src="{{ idea.author.profile.avatar_url }}" alt="{{ idea.author.username }} avatar"
+                         class="rounded-circle" style="width:56px;height:56px;object-fit:cover;">
+                </a>
+                <div class="flex-grow-1">
+                    <h1 class="card-title text-primary mb-1">{{ idea.title }}</h1>
+                    <div class="text-muted small">
+                        Автор:
+                        <a href="{% url 'profile' idea.author.username %}" class="text-decoration-none fw-bold">@{{ idea.author.username }}</a>
+                        , {{ idea.created_at|date:"Y-m-d H:i" }}
+                    </div>
+                </div>
+
+                {% if user.is_authenticated and idea.author == user %}
+                <div class="ms-2">
+                    <a href="{% url 'delete_idea' idea.id %}" class="btn btn-outline-danger btn-sm" onclick="return confirm('Удалить идею?');">Удалить</a>
+                </div>
+                {% endif %}
+            </div>
+
+            <p class="card-text">{{ idea.text|linebreaks }}</p>
+        </div>
+    </div>
+
+    <h2 class="mt-5 text-primary">Комментарии</h2>
+
+    {% for comment in comments %}
+    <div class="card mb-3 shadow-sm border-0" style="background-color: #f8f9fa;">
+        <div class="card-body">
+            <div class="d-flex">
+                <a href="{% url 'profile' comment.author.username %}" class="me-3 d-inline-block">
+                    <img src="{{ comment.author.profile.avatar_url }}" alt="{{ comment.author.username }} avatar"
+                         class="rounded-circle" style="width:48px;height:48px;object-fit:cover;">
+                </a>
+
+                <div class="flex-grow-1">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="fw-bold">{{ comment.author.username }}</div>
+                            <div class="text-muted small">{{ comment.created_at|date:"Y-m-d H:i" }}</div>
+                        </div>
+
+                        {% if user.is_authenticated and comment.author == user %}
+                        <div>
+                            <a href="{% url 'delete_comment' comment.id %}" class="btn btn-outline-danger btn-sm" onclick="return confirm('Удалить комментарий?');">Удалить</a>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mt-2">
+                        {{ comment.text|linebreaks }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <p class="text-muted">Комментариев пока нет.</p>
+    {% endfor %}
+
+    {% if user.is_authenticated %}
+<h3 class="mt-4 text-primary">Добавить комментарий</h3>
+<form method="post" class="mb-5">
+    {% csrf_token %}
+    <div class="mb-3">
+        {{ form.text.label_tag }}
+        {{ form.text }}
+        {% if form.text.errors %}
+            <div class="text-danger small mt-1">{{ form.text.errors }}</div>
+        {% endif %}
+    </div>
+    <button type="submit" class="btn" style="background-color: #1da1f2; color: #ffffff;">Отправить</button>
+</form>
+{% else %}
+<p><a href="{% url 'login' %}" class="text-primary">Войдите</a>, чтобы добавить комментарий.</p>
+{% endif %}
+
+
+</div>
+{% endblock %}

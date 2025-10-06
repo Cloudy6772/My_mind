@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container-fluid">
+  <div class="row">
+    <!-- 🧠 Основной контент -->
+    <div class="col-lg-8 col-md-7">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="mb-0">Идеи</h1>
+
+        <div>
+          <!-- 🔹 сортировка -->
+          <div class="btn-group me-2" role="group">
+            <a href="?sort=date&period={{ period }}" class="btn btn-sm {% if sort == 'date' %}btn-primary text-white{% else %}btn-outline-primary{% endif %}">Новые</a>
+            <a href="?sort=top&period={{ period }}" class="btn btn-sm {% if sort == 'top' %}btn-primary text-white{% else %}btn-outline-primary{% endif %}">Топ</a>
+          </div>
+
+          <!-- 🔹 фильтр по периоду -->
+          <div class="btn-group" role="group">
+            <a href="?sort={{ sort }}&period=day" class="btn btn-sm {% if period == 'day' %}btn-primary text-white{% else %}btn-outline-primary{% endif %}">День</a>
+            <a href="?sort={{ sort }}&period=week" class="btn btn-sm {% if period == 'week' %}btn-primary text-white{% else %}btn-outline-primary{% endif %}">Неделя</a>
+            <a href="?sort={{ sort }}&period=month" class="btn btn-sm {% if period == 'month' %}btn-primary text-white{% else %}btn-outline-primary{% endif %}">Месяц</a>
+            <a href="?sort={{ sort }}&period=all" class="btn btn-sm {% if period == 'all' %}btn-primary text-white{% else %}btn-outline-primary{% endif %}">Все</a>
+          </div>
+        </div>
+      </div>
+
+      {% for idea in ideas %}
+        <div class="card shadow-sm mb-4">
+          <div class="card-body">
+            <!-- 🔹 Заголовок и текст -->
+            <h5 class="card-title">{{ idea.title }}</h5>
+            <p class="card-text">{{ idea.text|truncatewords:25|linebreaks }}</p>
+
+            <!-- 🔹 Автор -->
+            <div class="d-flex align-items-center mb-3">
+              <a href="{% url 'profile' idea.author.username %}" class="d-flex align-items-center text-decoration-none me-2">
+                <img src="{{ idea.author.profile.avatar_url }}" alt="{{ idea.author.username }} avatar"
+                     class="rounded-circle me-2" style="width:40px;height:40px;object-fit:cover;">
+                <div>
+                  <div class="fw-bold">
+                    {% if idea.author.first_name or idea.author.last_name %}
+                      {{ idea.author.first_name }} {{ idea.author.last_name }}
+                    {% else %}
+                      @{{ idea.author.username }}
+                    {% endif %}
+                  </div>
+                  <div class="text-muted small">{{ idea.created_at|date:"Y-m-d H:i" }}</div>
+                </div>
+              </a>
+            </div>
+
+            <!-- 🔹 Категория, теги и кнопки -->
+            <div class="d-flex flex-wrap justify-content-between align-items-center border-top pt-3 small text-muted">
+              <div class="d-flex flex-wrap align-items-center gap-3">
+                {% if idea.category %}
+                  <a href="?category={{ idea.category.name }}" class="text-decoration-none text-primary d-flex align-items-center">
+                    <i class="fas fa-folder me-1"></i>Категория: <span class="ms-1">{{ idea.category.name }}</span>
+                  </a>
+                {% endif %}
+
+                {% if idea.tags.all %}
+                  <div class="d-flex flex-wrap align-items-center">
+                    <span class="me-1">Теги:</span>
+                    {% for tag in idea.tags.all %}
+                      <a href="?tag={{ tag.name }}" class="text-decoration-none text-secondary me-1">#{{ tag.name }}</a>
+                    {% endfor %}
+                  </div>
+                {% endif %}
+              </div>
+
+              <div class="d-flex gap-2">
+                <a href="{% url 'like_idea' idea.id 'like' %}" class="btn btn-outline-primary btn-sm rounded-pill">👍 {{ idea.like_count }}</a>
+                <a href="{% url 'like_idea' idea.id 'dislike' %}" class="btn btn-outline-secondary btn-sm rounded-pill">👎 {{ idea.dislike_count }}</a>
+                <a href="{% url 'detail' idea.id %}" class="btn btn-outline-info btn-sm rounded-pill">💬 {{ idea.comments.count }}</a>
+
+                {% if user.is_authenticated and idea.author == user %}
+                  <a href="{% url 'delete_idea' idea.id %}" class="btn btn-outline-danger btn-sm rounded-pill" onclick="return confirm('Удалить идею?');">🗑️</a>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <div class="alert alert-info">Нет доступных идей.</div>
+      {% endfor %}
+
+      <!-- 🔹 Пагинация -->
+      {% if ideas.paginator.num_pages > 1 %}
+      <nav aria-label="Навигация страниц">
+        <ul class="pagination justify-content-center">
+          {% if ideas.has_previous %}
+            <li class="page-item"><a class="page-link" href="?page={{ ideas.previous_page_number }}">‹</a></li>
+          {% endif %}
+          {% for num in ideas.paginator.page_range %}
+            {% if num == ideas.number %}
+              <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+            {% elif num >= ideas.number|add:"-2" and num <= ideas.number|add:"2" %}
+              <li class="page-item"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+            {% endif %}
+          {% endfor %}
+          {% if ideas.has_next %}
+            <li class="page-item"><a class="page-link" href="?page={{ ideas.next_page_number }}">›</a></li>
+          {% endif %}
+        </ul>
+      </nav>
+      {% endif %}
+    </div>
+
+    <!-- 📌 Сайдбар -->
+    <div class="col-lg-4 col-md-5 mt-3 mt-md-0">
+      <div class="sticky-top" style="top: 80px;">
+        <div class="card shadow-sm">
+          <div class="card-header bg-primary text-white fw-bold">Категории и теги</div>
+          <div class="card-body">
+            <h6 class="fw-bold mb-2 text-primary">Категории:</h6>
+            {% for category in categories %}
+              <a href="?category={{ category.name }}" class="badge bg-light text-dark border m-1">{{ category.name }}</a>
+            {% empty %}
+              <p class="text-muted mb-0">Нет категорий</p>
+            {% endfor %}
+
+            <hr>
+            <h6 class="fw-bold mb-2 text-info">Теги:</h6>
+            {% for tag in tags %}
+              <a href="?tag={{ tag.name }}" class="badge bg-light text-dark border m-1">#{{ tag.name }}</a>
+            {% empty %}
+              <p class="text-muted mb-0">Нет тегов</p>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

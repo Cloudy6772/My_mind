@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-6">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h4 class="card-title mb-4">Новая идея</h4>
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {{ form.non_field_errors }}
+
+          <div class="mb-3">
+            {# title (у тебя в форме лейбл пустой, так что просто поле) #}
+            {{ form.title }}
+            {% if form.title.errors %}
+              <div class="form-text text-danger">
+                {{ form.title.errors.as_text|striptags }}
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="mb-3">
+            {{ form.text }}
+            {% if form.text.errors %}
+              <div class="form-text text-danger">
+                {{ form.text.errors.as_text|striptags }}
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">{{ form.category.label }}</label>
+            {{ form.category }}
+            {% if form.category.errors %}
+              <div class="form-text text-danger">
+                {{ form.category.errors.as_text|striptags }}
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">{{ form.tags_input.label }}</label>
+            {{ form.tags_input }}
+            {% if form.tags_input.help_text %}
+              <div class="form-text">{{ form.tags_input.help_text }}</div>
+            {% else %}
+              <div class="form-text">Ввод: через запятую или пробел. Можно писать с # или без.</div>
+            {% endif %}
+            {% if form.tags_input.errors %}
+              <div class="form-text text-danger">
+                {{ form.tags_input.errors.as_text|striptags }}
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="d-grid">
+            <button type="submit" class="btn btn-primary rounded-pill">
+              Опубликовать
+            </button>
+          </div>
+        </form>
+
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

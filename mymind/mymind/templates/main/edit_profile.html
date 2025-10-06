@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card mx-auto" style="max-width:720px;">
+  <div class="card-body">
+    <h3 class="card-title">Редактировать профиль</h3>
+
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      
+      <div class="mb-3">
+        <label class="form-label">Текущая аватарка</label><br>
+        <img src="{{ profile.avatar_url }}" alt="avatar" class="rounded-circle" style="width:80px;height:80px;object-fit:cover;">
+      </div>
+
+      <div class="mb-3">
+        {{ form.first_name.label_tag }}
+        {{ form.first_name }}
+      </div>
+
+      <div class="mb-3">
+        {{ form.last_name.label_tag }}
+        {{ form.last_name }}
+      </div>
+
+      <div class="mb-3">
+        {{ form.bio.label_tag }}
+        {{ form.bio }}
+      </div>
+
+      <div class="mb-3">
+        {{ form.avatar.label_tag }}
+        {{ form.avatar }}
+        <div class="form-text">Выберите изображение (jpg/png). Загрузка заменит текущую аватарку.</div>
+      </div>
+
+      <button type="submit" class="btn" style="background-color:#1da1f2;color:#fff;">Сохранить</button>
+      <a href="{% url 'profile' request.user.username %}" class="btn btn-outline-secondary ms-2">Отмена</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

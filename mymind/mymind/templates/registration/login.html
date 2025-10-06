@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% load form_filters %}
+
+{% block content %}
+<div class="d-flex justify-content-center mt-5">
+  <div class="card shadow-sm p-4" style="max-width: 420px; width: 100%;">
+    <h3 class="text-center mb-4">Вход в аккаунт</h3>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      <div class="mb-3">
+        <label for="{{ form.username.id_for_label }}" class="form-label">Email или логин</label>
+        {{ form.username|add_class:"form-control" }}
+      </div>
+
+      <div class="mb-3">
+        <label for="{{ form.password.id_for_label }}" class="form-label">Пароль</label>
+        {{ form.password|add_class:"form-control" }}
+      </div>
+
+      {% if form.errors %}
+        <div class="alert alert-danger mt-3">
+          <strong>Ошибка:</strong> Проверьте введённые данные.
+        </div>
+      {% endif %}
+
+      <button type="submit" class="btn btn-primary w-100 rounded-pill mt-3">
+        Войти
+      </button>
+
+      <div class="text-center mt-3">
+        <small>Нет аккаунта?
+          <a href="{% url 'signup' %}" class="text-decoration-none">Зарегистрироваться</a>
+        </small>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="card shadow-sm mb-4">
+      <div class="card-body text-center">
+
+        <!-- Аватар -->
+        {% if profile_user.profile.avatar %}
+          <img src="{{ profile_user.profile.avatar.url }}" class="rounded-circle mb-3" width="100" height="100">
+        {% else %}
+          <img src="https://via.placeholder.com/100" class="rounded-circle mb-3">
+        {% endif %}
+
+        <!-- Имя и фамилия -->
+        {% if profile_user.first_name or profile_user.last_name %}
+          <h4 class="mb-0">{{ profile_user.first_name }} {{ profile_user.last_name }}</h4>
+          <small class="text-muted">@{{ profile_user.username }}</small>
+        {% else %}
+          <h4>@{{ profile_user.username }}</h4>
+        {% endif %}
+
+        <!-- Биография -->
+        {% if profile_user.profile.bio %}
+          <p class="text-muted mt-2">{{ profile_user.profile.bio }}</p>
+        {% endif %}
+
+        <!-- Кнопка редактирования -->
+        {% if user == profile_user %}
+          <a href="{% url 'edit_profile' %}" class="btn btn-outline-primary btn-sm rounded-pill mt-2">
+            Редактировать профиль
+          </a>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Список идей -->
+    <h5 class="mb-3">Идеи пользователя</h5>
+    {% for idea in ideas %}
+      <div class="card mb-3 shadow-sm">
+        <div class="card-body">
+          <h6>{{ idea.title }}</h6>
+          <p>{{ idea.text|truncatewords:30 }}</p>
+          <a href="{% url 'detail' idea.id %}" class="btn btn-outline-primary btn-sm">Подробнее</a>
+        </div>
+      </div>
+    {% empty %}
+      <p>Пока нет идей.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
